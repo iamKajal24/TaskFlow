@@ -280,8 +280,6 @@ While building TaskFlow, I worked on:
 - Building server-rendered pages using Thymeleaf.
 - Implementing validation, pagination, filtering, and sorting.
 
-## Author
 
-**Kajal Pandit**
 
 GitHub: [iamKajal24](https://github.com/iamKajal24)
