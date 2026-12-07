@@ -1,10 +1,8 @@
 # TaskFlow
 
-TaskFlow is a task management web application built with Spring Boot. I created this project to get practical experience with backend development and to understand how Redis caching works in a real application.
+TaskFlow is a task management application built with Spring Boot, MySQL, and Redis. It provides a simple interface to manage tasks, track their progress, and organize work based on status, priority, and due dates.
 
-Users can create and manage tasks, set priorities and due dates, track task status, and view task statistics through a dashboard.
-
-A major part of this project was implementing Redis caching and handling situations where Redis becomes unavailable.
+The main focus of this project is implementing Redis caching with Spring Boot and handling Redis failures without making the application completely dependent on the cache.
 
 ## Screenshots
 
@@ -12,15 +10,11 @@ A major part of this project was implementing Redis caching and handling situati
 
 ![Dashboard](screenshots/dashboard.png)
 
-### Dashboard - Additional View
-
 ![Dashboard Additional View](screenshots/dashboard-2.png)
 
 ### Task List
 
 ![Task List](screenshots/task-list.png)
-
-### Task List - Additional View
 
 ![Task List Additional View](screenshots/task-list-2.png)
 
@@ -28,231 +22,266 @@ A major part of this project was implementing Redis caching and handling situati
 
 ![Dark Mode](screenshots/dark-mode.png)
 
-Screenshots will be added to the `screenshots` folder.
-
 ## Features
 
-- Create, view, update, and delete tasks
-- Set task status and priority
-- Add due dates to tasks
-- Search tasks
-- Filter tasks by status
-- Sort tasks using different options
-- Paginated task listing
-- Dashboard with task statistics
-- Form validation
-- Responsive interface
-- Dark mode
-- Redis caching with a configured TTL
-- Cache eviction when task data changes
-- Redis availability monitoring and recovery handling
+- Create, view, update, and delete tasks.
+- Set task priorities: Low, Medium, and High.
+- Track task status: To Do, In Progress, and Completed.
+- Search tasks.
+- Filter tasks by status.
+- Sort tasks using different sorting options.
+- Paginated task listing.
+- Dashboard with task statistics.
+- Overdue and recently created task information.
+- Form validation and error handling.
+- Responsive UI for desktop and mobile.
+- Dark mode support.
+- Redis caching for frequently accessed data.
+- Cache invalidation when task data changes.
+- Fallback to MySQL when Redis is unavailable.
 
 ## Tech Stack
 
-**Backend**
+| Technology        | Purpose                         |
+| ----------------- | ------------------------------- |
+| Java 21           | Programming language            |
+| Spring Boot 4.1.1 | Backend framework               |
+| Spring Data JPA   | Database operations             |
+| Spring Data Redis | Redis integration               |
+| Spring Cache      | Caching abstraction             |
+| MySQL             | Primary database                |
+| Redis             | In-memory cache                 |
+| Thymeleaf         | Server-side rendering           |
+| Tailwind CSS      | UI styling                      |
+| JavaScript        | Frontend interactions           |
+| Maven             | Build and dependency management |
 
-- Java 21
-- Spring Boot
-- Spring MVC
-- Spring Data JPA
-- Spring Data Redis
-- Spring Cache
-- Hibernate
+## Redis Implementation
 
-**Database and Caching**
+Redis is used as a cache layer to reduce repeated database queries for frequently accessed task and dashboard information.
 
-- MySQL
-- Redis
+MySQL remains the primary data store. Redis only stores cached results, so the application can continue fetching data from MySQL when Redis is unavailable.
 
-**Frontend**
+### Cache Configuration
 
-- Thymeleaf
-- Tailwind CSS
+- Cache expiration: 10 minutes.
+- Null values are not cached.
+- Redis keys use String serialization.
+- Cached values use JSON serialization.
+- Cache operations are configured through Spring Cache.
+- Redis connection and command timeouts are configured.
+- Redis availability is monitored periodically.
 
-**Build Tool**
+### Cached Operations
 
-- Maven
+| Method                      | Cache Name | Cache Key           |
+| --------------------------- | ---------- | ------------------- |
+| `getAllTasks()`             | tasks      | all                 |
+| `getTotalTasksCount()`      | tasks      | totalTasks          |
+| `getTasksCountByStatus()`   | dashboard  | status-{status}     |
+| `getTasksCountByPriority()` | dashboard  | priority-{priority} |
+| `getOverdueTasksCount()`    | dashboard  | overdueTasks        |
+| `getRecentTasks()`          | dashboard  | recentTasks         |
+
+### Cache Invalidation
+
+Cached data must be refreshed when the underlying task data changes.
+
+TaskFlow handles cache invalidation after create, update, and delete operations.
+
+- **Create:** Clears task and dashboard caches.
+- **Update:** Evicts the updated task, the all-tasks cache, and dashboard caches.
+- **Delete:** Evicts the deleted task, all-tasks cache, total task count, and dashboard caches.
+
+This prevents the application from displaying outdated cached information after task changes.
+
+### Redis Failure Handling
+
+Redis is an additional performance layer, not the primary database.
+
+The project includes:
+
+- `RedisAvailabilityService` to track Redis availability.
+- `FailSafeRedisCache` to fall back to the underlying data loader when Redis is unavailable.
+- `FailSafeRedisCacheManager` to provide fail-safe cache handling.
+- `CacheErrorHandler` to handle and log cache operation failures.
+- `RedisRecoveryMonitor` to periodically check Redis connectivity.
+
+When Redis becomes unavailable, the application can continue retrieving data from MySQL. When Redis becomes available again, the recovery monitor clears application caches so fresh data can be loaded.
 
 ## Project Structure
 
 ```text
 Taskflow/
+│
 ├── src/
 │   ├── main/
-│   │   ├── java/
-│   │   │   └── in/kajalCoder/taskflow/
-│   │   │       ├── config/
-│   │   │       ├── controller/
-│   │   │       ├── dto/
-│   │   │       ├── entity/
-│   │   │       ├── enums/
-│   │   │       ├── exception/
-│   │   │       ├── repository/
-│   │   │       └── service/
+│   │   ├── java/in/kajalCoder/taskflow/
+│   │   │   ├── config/
+│   │   │   │   ├── FailSafeRedisCache.java
+│   │   │   │   ├── FailSafeRedisCacheManager.java
+│   │   │   │   ├── RedisAvailabilityService.java
+│   │   │   │   ├── RedisConfig.java
+│   │   │   │   └── RedisRecoveryMonitor.java
+│   │   │   │
+│   │   │   ├── controller/
+│   │   │   ├── dto/
+│   │   │   ├── entity/
+│   │   │   ├── enums/
+│   │   │   ├── exception/
+│   │   │   ├── repository/
+│   │   │   └── service/
+│   │   │       └── implementation/
+│   │   │
 │   │   └── resources/
 │   │       ├── static/
+│   │       │   ├── css/
+│   │       │   └── js/
 │   │       ├── templates/
 │   │       ├── application.properties
 │   │       └── application-prod.properties
+│   │
 │   └── test/
+│
 ├── screenshots/
+├── package.json
+├── package-lock.json
 ├── pom.xml
 └── README.md
 ```
-
-## Redis Implementation
-
-Redis is used as a caching layer to reduce repeated database queries for selected task and dashboard operations.
-
-### Cache Configuration
-
-| Setting            | Value                             |
-| ------------------ | --------------------------------- |
-| Cache names        | `tasks`, `dashboard`              |
-| Default TTL        | 10 minutes                        |
-| Null value caching | Disabled                          |
-| Key serializer     | StringRedisSerializer             |
-| Value serializer   | GenericJacksonJsonRedisSerializer |
-
-### Cached Operations
-
-| Method                      | Cache     | Cache key             |
-| --------------------------- | --------- | --------------------- |
-| `getAllTasks()`             | tasks     | `all`                 |
-| `getTotalTasksCount()`      | tasks     | `totalTasks`          |
-| `getTasksCountByStatus()`   | dashboard | `status-{status}`     |
-| `getTasksCountByPriority()` | dashboard | `priority-{priority}` |
-| `getOverdueTasksCount()`    | dashboard | `overdueTasks`        |
-| `getRecentTasks()`          | dashboard | `recentTasks`         |
-
-### Cache Invalidation
-
-When task data changes, the relevant cached entries are evicted:
-
-- Creating a task clears the task and dashboard caches.
-- Updating a task evicts its individual cache entry, the task list cache, and dashboard entries.
-- Deleting a task evicts its individual entry, task list, total task count, and dashboard entries.
-
-### Redis Failure Handling
-
-I also implemented failure handling so the application does not rely entirely on Redis.
-
-- A custom `CacheErrorHandler` handles Redis cache operation errors.
-- `FailSafeRedisCache` allows cache operations to fall back to the underlying data loader when Redis is unavailable.
-- `RedisAvailabilityService` tracks Redis availability.
-- `RedisRecoveryMonitor` periodically checks the Redis connection.
-- When Redis recovers, application caches are cleared to avoid reusing potentially stale cached data.
-
-MySQL remains the primary database. Redis is only used for caching.
-
-## Environment Variables
-
-The production profile uses environment variables for database and Redis configuration.
-
-| Variable      | Purpose                           |
-| ------------- | --------------------------------- |
-| `DB_URL`      | MySQL connection URL              |
-| `DB_USERNAME` | MySQL username                    |
-| `DB_PASSWORD` | MySQL password                    |
-| `REDIS_HOST`  | Redis server hostname             |
-| `REDIS_PORT`  | Redis server port (default: 6379) |
-
-Do not commit actual database credentials or passwords to GitHub.
 
 ## Getting Started
 
 ### Prerequisites
 
-Make sure you have these installed:
+Make sure you have the following installed:
 
 - Java 21
+- Maven (or use the included Maven Wrapper)
 - MySQL
 - Redis
-- Maven
+- Node.js and npm (for frontend asset development)
 
-### Database Setup
+### 1. Clone the Repository
 
-Create a MySQL database:
+```bash
+git clone https://github.com/iamKajal24/TaskFlow.git
+cd TaskFlow
+```
+
+### 2. Create the MySQL Database
+
+Open MySQL and execute:
 
 ```sql
 CREATE DATABASE taskflow_db;
 ```
 
-For the development configuration, set:
+### 3. Configure Environment Variables
 
-- `DB_USERNAME`
-- `DB_PASSWORD`
+The application reads database credentials from environment variables.
 
-The default development database URL is:
+Set these variables before starting the application.
 
-```text
-jdbc:mysql://localhost:3306/taskflow_db
+For Windows PowerShell:
+
+```powershell
+$env:DB_USERNAME="root"
+$env:DB_PASSWORD="your_mysql_password"
 ```
 
-### Redis Setup
+Replace the values with your own MySQL credentials.
 
-Make sure your Redis server is running on port `6379`.
+### 4. Start Redis
 
-Check the connection using:
+Make sure Redis is running on `localhost:6379`.
+
+For Ubuntu/WSL:
+
+```bash
+sudo service redis-server start
+```
+
+Check the Redis connection:
 
 ```bash
 redis-cli ping
 ```
 
-A successful connection should return:
+Expected output:
 
 ```text
 PONG
 ```
 
-### Run the Application
+### 5. Run the Application
 
-Clone the repository:
+From the project root:
 
-```bash
-git clone <repository-url>
+```powershell
+.\mvnw.cmd spring-boot:run
 ```
 
-Go to the project directory:
-
-```bash
-cd Taskflow
-```
-
-Run the application:
-
-```bash
-mvn spring-boot:run
-```
-
-Open the application in your browser:
+Open the application:
 
 ```text
 http://localhost:8080
 ```
 
-### Production Profile
+## Production Configuration
 
-For production configuration, activate the `prod` profile:
+The project also includes `application-prod.properties` for production-oriented configuration.
+
+It uses environment variables for database and Redis connection details.
+
+Required environment variables:
+
+| Variable      | Description                   |
+| ------------- | ----------------------------- |
+| `DB_URL`      | MySQL JDBC connection URL     |
+| `DB_USERNAME` | MySQL username                |
+| `DB_PASSWORD` | MySQL password                |
+| `REDIS_HOST`  | Redis hostname                |
+| `REDIS_PORT`  | Redis port (defaults to 6379) |
+
+To run with the production profile:
 
 ```bash
 mvn spring-boot:run -Dspring-boot.run.profiles=prod
 ```
 
-Make sure all production environment variables are configured before starting the application.
+The production profile uses Hibernate's `validate` mode, so the database schema must already exist and match the application entities.
 
-## Running Tests
+## Build
 
-To run the project tests:
+To compile the project:
 
 ```bash
-mvn clean test
+mvn clean compile
+```
+
+To package the application:
+
+```bash
+mvn clean package
 ```
 
 ## What I Learned
 
-While building TaskFlow, I got practical experience with Spring Boot, database operations, caching, and application error handling.
+While building TaskFlow, I worked on:
 
-Working with Redis helped me understand cache hits and misses, TTL, cache eviction, and how an application can continue working when its caching layer becomes unavailable.
+- Integrating Redis with Spring Boot.
+- Using Spring Cache annotations.
+- Configuring Redis serialization and TTL.
+- Designing cache keys and cache invalidation.
+- Handling cache failures without relying entirely on Redis.
+- Monitoring Redis availability and recovery.
+- Managing database operations with Spring Data JPA.
+- Building server-rendered pages using Thymeleaf.
+- Implementing validation, pagination, filtering, and sorting.
 
-This project is part of my backend development learning journey, and I plan to improve it as I learn more.
+## Author
+
+**Kajal Pandit**
+
+GitHub: [iamKajal24](https://github.com/iamKajal24)
