@@ -1,0 +1,664 @@
+<!doctype html>
+<html
+  lang="en"
+  xmlns:th="http://www.thymeleaf.org"
+  th:replace="~{base :: layout(~{::title}, ~{::pageContent})}"
+>
+  <head>
+    <title>Settings | TaskFlow</title>
+  </head>
+
+  <body>
+    <div
+      th:fragment="pageContent"
+      class="flex min-h-[calc(100vh-4rem)] bg-slate-50 dark:bg-slate-950"
+    >
+      <!-- Mobile sidebar overlay -->
+      <div
+        id="sidebarOverlay"
+        class="fixed inset-0 top-16 z-30 hidden bg-slate-950/50 backdrop-blur-sm md:hidden"
+      ></div>
+
+      <!-- Sidebar -->
+      <div
+        id="sidebarContainer"
+        class="fixed inset-y-16 left-0 z-40 hidden h-[calc(100vh-4rem)] w-64 shrink-0 md:sticky md:top-16 md:block md:h-[calc(100vh-4rem)]"
+      >
+        <div class="h-full">
+          <div th:replace="~{fragments/sidebar :: sidebar}"></div>
+        </div>
+      </div>
+
+      <!-- Main content -->
+      <main class="min-w-0 flex-1">
+        <div class="mx-auto max-w-7xl px-4 py-7 sm:px-6 sm:py-9 lg:px-8">
+          <!-- Breadcrumb -->
+          <nav class="mb-6 flex items-center gap-2 text-sm">
+            <a
+              th:href="@{/dashboard}"
+              class="inline-flex items-center gap-1.5 font-medium text-slate-500 transition hover:text-indigo-600 dark:text-slate-400 dark:hover:text-indigo-400"
+            >
+              <svg
+                class="h-4 w-4"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"
+                  stroke-width="1.7"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </svg>
+              Dashboard
+            </a>
+
+            <svg
+              class="h-4 w-4 text-slate-400"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                d="m9 18 6-6-6-6"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+
+            <span class="font-semibold text-slate-900 dark:text-white"
+              >Settings</span
+            >
+          </nav>
+
+          <!-- Page heading -->
+          <div
+            class="mb-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-end"
+          >
+            <div>
+              <p
+                class="mb-2 text-xs font-bold uppercase tracking-[0.18em] text-indigo-600 dark:text-indigo-400"
+              >
+                Workspace configuration
+              </p>
+
+              <h1
+                class="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl dark:text-white"
+              >
+                Settings
+              </h1>
+
+              <p
+                class="mt-2 max-w-2xl text-sm leading-6 text-slate-500 dark:text-slate-400"
+              >
+                Manage your appearance, profile and account preferences in one
+                place.
+              </p>
+            </div>
+          </div>
+
+          <!-- Settings layout -->
+          <div class="grid grid-cols-1 items-start gap-6 xl:grid-cols-3">
+            <!-- Left column -->
+            <div class="space-y-6 xl:col-span-2">
+              <!-- Appearance -->
+              <section
+                id="appearance"
+                class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900"
+              >
+                <div
+                  class="border-b border-slate-100 px-5 py-5 sm:px-6 dark:border-slate-800"
+                >
+                  <div class="flex items-center gap-3">
+                    <div
+                      class="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600 dark:bg-indigo-500/10 dark:text-indigo-400"
+                    >
+                      <svg
+                        class="h-5 w-5"
+                        fill="none"
+                        stroke="currentColor"
+                        viewBox="0 0 24 24"
+                      >
+                        <circle cx="12" cy="12" r="3.5" stroke-width="1.7" />
+                        <path
+                          d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2m-17.07 7.07 1.42-1.42m11.3-11.3 1.42-1.42"
+                          stroke-width="1.7"
+                          stroke-linecap="round"
+                        />
+                      </svg>
+                    </div>
+
+                    <div>
+                      <h2 class="font-semibold text-slate-900 dark:text-white">
+                        Appearance
+                      </h2>
+                      <p
+                        class="mt-0.5 text-xs text-slate-500 dark:text-slate-400"
+                      >
+                        Customize how TaskFlow looks on your device.
+                      </p>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="p-5 sm:p-6">
+                  <p
+                    class="mb-4 text-sm font-medium text-slate-700 dark:text-slate-300"
+                  >
+                    Choose your theme
+                  </p>
+
+                  <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                    <!-- Light -->
+                    <button
+                      type="button"
+                      data-theme-option="light"
+                      aria-pressed="false"
+                      class="group relative rounded-xl border border-slate-200 p-1 text-left transition hover:border-indigo-300 hover:bg-slate-50 focus:outline-none focus:ring-4 focus:ring-indigo-500/10 dark:border-slate-700 dark:hover:border-indigo-500"
+                    >
+                      <div
+                        class="mb-3 overflow-hidden rounded-lg border border-slate-200 bg-slate-100 p-2"
+                      >
+                        <div class="flex h-20 gap-2">
+                          <div class="w-1/4 rounded bg-white p-1.5">
+                            <div class="mb-2 h-2 rounded bg-indigo-500"></div>
+                            <div class="mb-1 h-1 rounded bg-slate-200"></div>
+                            <div class="h-1 rounded bg-slate-200"></div>
+                          </div>
+                          <div class="flex-1 rounded bg-white p-2">
+                            <div
+                              class="mb-2 h-2 w-2/3 rounded bg-slate-200"
+                            ></div>
+                            <div class="grid grid-cols-2 gap-1">
+                              <div class="h-7 rounded bg-slate-100"></div>
+                              <div class="h-7 rounded bg-slate-100"></div>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+
+                      <div class="flex items-center justify-between gap-2">
+                        <div>
+                          <p
+                            class="text-sm font-semibold text-slate-800 dark:text-slate-100"
+                          >
+                            Light
+                          </p>
+                          <p
+                            class="mt-0.5 text-xs text-slate-500 dark:text-slate-400"
+                          >
+                            Bright and clean
+                          </p>
+                        </div>
+                        <span
+                          class="theme-check hidden text-indigo-600 dark:text-indigo-400"
+                        >
+                          <svg
+                            class="h-5 w-5"
+                            fill="none"
+                            stroke="currentColor"
+                            viewBox="0 0 24 24"
+                          >
+                            <path
+                              d="m5 12 4 4L19 6"
+                              stroke-width="2"
+                              stroke-linecap="round"
+                              stroke-linejoin="round"
+                            />
+                          </svg>
+                        </span>
+                      </div>
+                    </button>
+
+                    <!-- Dark -->
+                    <button
+                      type="button"
+                      data-theme-option="dark"
+                      aria-pressed="false"
+                      class="group relative rounded-xl border border-slate-200 p-1 text-left transition hover:border-indigo-300 hover:bg-slate-50 focus:outline-none focus:ring-4 focus:ring-indigo-500/10 dark:border-slate-700 dark:hover:border-indigo-500"
+                    >
+                      <div
+                        class="mb-3 overflow-hidden rounded-lg border border-slate-700 bg-slate-950 p-2"
+                      >
+                        <div class="flex h-20 gap-2">
+                          <div class="w-1/4 rounded bg-slate-900 p-1.5">
+                            <div class="mb-2 h-2 rounded bg-indigo-500"></div>
+                            <div class="mb-1 h-1 rounded bg-slate-700"></div>
+                            <div class="h-1 rounded bg-slate-700"></div>
+                          </div>
+                          <div class="flex-1 rounded bg-slate-900 p-2">
+                            <div
+                              class="mb-2 h-2 w-2/3 rounded bg-slate-700"
+                            ></div>
+                            <div class="grid grid-cols-2 gap-1">
+                              <div class="h-7 rounded bg-slate-800"></div>
+                              <div class="h-7 rounded bg-slate-800"></div>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+
+                      <div class="flex items-center justify-between gap-2">
+                        <div>
+                          <p
+                            class="text-sm font-semibold text-slate-800 dark:text-slate-100"
+                          >
+                            Dark
+                          </p>
+                          <p
+                            class="mt-0.5 text-xs text-slate-500 dark:text-slate-400"
+                          >
+                            Easy on the eyes
+                          </p>
+                        </div>
+                        <span
+                          class="theme-check hidden text-indigo-600 dark:text-indigo-400"
+                        >
+                          <svg
+                            class="h-5 w-5"
+                            fill="none"
+                            stroke="currentColor"
+                            viewBox="0 0 24 24"
+                          >
+                            <path
+                              d="m5 12 4 4L19 6"
+                              stroke-width="2"
+                              stroke-linecap="round"
+                              stroke-linejoin="round"
+                            />
+                          </svg>
+                        </span>
+                      </div>
+                    </button>
+
+                    <!-- System -->
+                    <button
+                      type="button"
+                      data-theme-option="system"
+                      aria-pressed="false"
+                      class="group relative rounded-xl border border-slate-200 p-1 text-left transition hover:border-indigo-300 hover:bg-slate-50 focus:outline-none focus:ring-4 focus:ring-indigo-500/10 dark:border-slate-700 dark:hover:border-indigo-500"
+                    >
+                      <div
+                        class="mb-3 overflow-hidden rounded-lg border border-slate-300 bg-slate-200 p-2"
+                      >
+                        <div class="flex h-20 gap-2">
+                          <div class="w-1/2 rounded-l bg-white p-1.5">
+                            <div class="mb-2 h-2 rounded bg-indigo-500"></div>
+                            <div class="mb-1 h-1 rounded bg-slate-200"></div>
+                            <div class="h-1 rounded bg-slate-200"></div>
+                          </div>
+                          <div class="w-1/2 rounded-r bg-slate-900 p-1.5">
+                            <div class="mb-2 h-2 rounded bg-indigo-400"></div>
+                            <div class="mb-1 h-1 rounded bg-slate-700"></div>
+                            <div class="h-1 rounded bg-slate-700"></div>
+                          </div>
+                        </div>
+                      </div>
+
+                      <div class="flex items-center justify-between gap-2">
+                        <div>
+                          <p
+                            class="text-sm font-semibold text-slate-800 dark:text-slate-100"
+                          >
+                            System
+                          </p>
+                          <p
+                            class="mt-0.5 text-xs text-slate-500 dark:text-slate-400"
+                          >
+                            Follow device theme
+                          </p>
+                        </div>
+                        <span
+                          class="theme-check hidden text-indigo-600 dark:text-indigo-400"
+                        >
+                          <svg
+                            class="h-5 w-5"
+                            fill="none"
+                            stroke="currentColor"
+                            viewBox="0 0 24 24"
+                          >
+                            <path
+                              d="m5 12 4 4L19 6"
+                              stroke-width="2"
+                              stroke-linecap="round"
+                              stroke-linejoin="round"
+                            />
+                          </svg>
+                        </span>
+                      </div>
+                    </button>
+                  </div>
+
+                  <p
+                    class="mt-4 flex items-start gap-2 text-xs leading-5 text-slate-500 dark:text-slate-400"
+                  >
+                    <svg
+                      class="mt-0.5 h-4 w-4 shrink-0"
+                      fill="none"
+                      stroke="currentColor"
+                      viewBox="0 0 24 24"
+                    >
+                      <circle cx="12" cy="12" r="9" stroke-width="1.7" />
+                      <path
+                        d="M12 11v5m0-8h.01"
+                        stroke-width="1.7"
+                        stroke-linecap="round"
+                      />
+                    </svg>
+                    Your theme preference is saved in this browser and will be
+                    restored when you return.
+                  </p>
+                </div>
+              </section>
+
+              <!-- Profile -->
+
+              <section
+                id="profile"
+                class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900"
+              >
+                <div
+                  class="border-b border-slate-100 px-5 py-5 sm:px-6 dark:border-slate-800"
+                >
+                  <div class="flex items-center gap-3">
+                    <div
+                      class="flex h-10 w-10 items-center justify-center rounded-xl bg-violet-50 text-violet-600 dark:bg-violet-500/10 dark:text-violet-400"
+                    >
+                      <svg
+                        class="h-5 w-5"
+                        fill="none"
+                        stroke="currentColor"
+                        viewBox="0 0 24 24"
+                      >
+                        <circle cx="12" cy="8" r="4" stroke-width="1.7" />
+                        <path
+                          d="M4 21a8 8 0 0 1 16 0"
+                          stroke-width="1.7"
+                          stroke-linecap="round"
+                        />
+                      </svg>
+                    </div>
+
+                    <div>
+                      <h2 class="font-semibold text-slate-900 dark:text-white">
+                        Profile
+                      </h2>
+                      <p
+                        class="mt-0.5 text-xs text-slate-500 dark:text-slate-400"
+                      >
+                        Manage your personal information.
+                      </p>
+                    </div>
+                  </div>
+                </div>
+
+                <div
+                  class="flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:p-6"
+                >
+                  <div
+                    class="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-violet-50 text-violet-600 dark:bg-violet-500/10 dark:text-violet-400"
+                  >
+                    <svg
+                      class="h-7 w-7"
+                      fill="none"
+                      stroke="currentColor"
+                      viewBox="0 0 24 24"
+                    >
+                      <circle cx="12" cy="8" r="4" stroke-width="1.6" />
+                      <path
+                        d="M4 21a8 8 0 0 1 16 0"
+                        stroke-width="1.6"
+                        stroke-linecap="round"
+                      />
+                    </svg>
+                  </div>
+
+                  <div>
+                    <p class="font-semibold text-slate-900 dark:text-white">
+                      Personal workspace
+                    </p>
+                    <p
+                      class="mt-1 text-sm leading-5 text-slate-500 dark:text-slate-400"
+                    >
+                      Your tasks and preferences are managed in one place. Keep
+                      your workspace organized and focused on your daily work.
+                    </p>
+                  </div>
+                </div>
+              </section>
+            </div>
+
+            <!-- Right column -->
+            <div class="space-y-6">
+              <!-- About TaskFlow -->
+
+              <section
+                id="about"
+                class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900"
+              >
+                <div class="p-5 sm:p-6">
+                  <!-- Project identity -->
+                  <div class="flex items-center gap-3">
+                    <div
+                      class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-indigo-600 text-xl font-bold text-white"
+                    >
+                      T
+                    </div>
+
+                    <div>
+                      <h2
+                        class="text-lg font-bold tracking-tight text-slate-900 dark:text-white"
+                      >
+                        TaskFlow
+                      </h2>
+                      <p
+                        class="mt-0.5 text-xs text-slate-500 dark:text-slate-400"
+                      >
+                        A simpler way to manage your tasks
+                      </p>
+                    </div>
+                  </div>
+
+                  <!-- About description -->
+                  <div class="mt-5 space-y-3">
+                    <p
+                      class="text-sm leading-6 text-slate-600 dark:text-slate-400"
+                    >
+                      TaskFlow is a task management application I developed to
+                      keep everyday work organized. You can create tasks, update
+                      their status, set priorities and keep track of deadlines.
+                    </p>
+
+                    <p
+                      class="text-sm leading-6 text-slate-600 dark:text-slate-400"
+                    >
+                      I wanted the application to be straightforward to use, so
+                      managing tasks doesn't become another task in itself.
+                    </p>
+                  </div>
+
+                  <!-- Main features -->
+                  <div
+                    class="mt-6 border-t border-slate-100 pt-5 dark:border-slate-800"
+                  >
+                    <h3
+                      class="text-sm font-semibold text-slate-900 dark:text-white"
+                    >
+                      A few things you can do
+                    </h3>
+
+                    <div class="mt-4 space-y-4">
+                      <div class="flex items-start gap-3">
+                        <div
+                          class="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-indigo-50 text-indigo-600 dark:bg-indigo-500/10 dark:text-indigo-400"
+                        >
+                          <svg
+                            class="h-4 w-4"
+                            fill="none"
+                            stroke="currentColor"
+                            viewBox="0 0 24 24"
+                          >
+                            <path
+                              d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"
+                              stroke-width="1.8"
+                              stroke-linecap="round"
+                            />
+                          </svg>
+                        </div>
+                        <div>
+                          <p
+                            class="text-sm font-medium text-slate-800 dark:text-slate-200"
+                          >
+                            Manage your tasks
+                          </p>
+                          <p
+                            class="mt-1 text-xs leading-5 text-slate-500 dark:text-slate-400"
+                          >
+                            Create, edit and delete tasks whenever your plans
+                            change.
+                          </p>
+                        </div>
+                      </div>
+
+                      <div class="flex items-start gap-3">
+                        <div
+                          class="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-emerald-50 text-emerald-600 dark:bg-emerald-500/10 dark:text-emerald-400"
+                        >
+                          <svg
+                            class="h-4 w-4"
+                            fill="none"
+                            stroke="currentColor"
+                            viewBox="0 0 24 24"
+                          >
+                            <path
+                              d="m5 12 4 4L19 6"
+                              stroke-width="1.8"
+                              stroke-linecap="round"
+                              stroke-linejoin="round"
+                            />
+                          </svg>
+                        </div>
+                        <div>
+                          <p
+                            class="text-sm font-medium text-slate-800 dark:text-slate-200"
+                          >
+                            Keep track of progress
+                          </p>
+                          <p
+                            class="mt-1 text-xs leading-5 text-slate-500 dark:text-slate-400"
+                          >
+                            Move tasks between To Do, In Progress and Completed.
+                          </p>
+                        </div>
+                      </div>
+
+                      <div class="flex items-start gap-3">
+                        <div
+                          class="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-amber-50 text-amber-600 dark:bg-amber-500/10 dark:text-amber-400"
+                        >
+                          <svg
+                            class="h-4 w-4"
+                            fill="none"
+                            stroke="currentColor"
+                            viewBox="0 0 24 24"
+                          >
+                            <path
+                              d="M12 8v4l3 2m6-2a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"
+                              stroke-width="1.8"
+                              stroke-linecap="round"
+                              stroke-linejoin="round"
+                            />
+                          </svg>
+                        </div>
+                        <div>
+                          <p
+                            class="text-sm font-medium text-slate-800 dark:text-slate-200"
+                          >
+                            Stay on top of deadlines
+                          </p>
+                          <p
+                            class="mt-1 text-xs leading-5 text-slate-500 dark:text-slate-400"
+                          >
+                            Set task priorities and keep upcoming due dates in
+                            view.
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Application status -->
+                  <div
+                    class="mt-6 flex items-center justify-between rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 dark:border-slate-700 dark:bg-slate-800/50"
+                  >
+                    <div>
+                      <p
+                        class="text-xs font-medium text-slate-500 dark:text-slate-400"
+                      >
+                        Application status
+                      </p>
+                      <p
+                        class="mt-1 text-sm font-semibold text-slate-800 dark:text-slate-200"
+                      >
+                        Active
+                      </p>
+                    </div>
+
+                    <span
+                      class="h-2.5 w-2.5 rounded-full bg-emerald-500"
+                    ></span>
+                  </div>
+                </div>
+              </section>
+
+              <!-- Help note -->
+              <div
+                class="rounded-2xl border border-indigo-100 bg-indigo-50/70 p-5 dark:border-indigo-500/20 dark:bg-indigo-500/5"
+              >
+                <div class="flex items-start gap-3">
+                  <svg
+                    class="mt-0.5 h-5 w-5 shrink-0 text-indigo-600 dark:text-indigo-400"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                  >
+                    <path
+                      d="M12 18h.01M9.1 9a3 3 0 1 1 5.8 1c-.8 1-2.9 1.5-2.9 3.5"
+                      stroke-width="1.8"
+                      stroke-linecap="round"
+                    />
+                    <circle cx="12" cy="12" r="9" stroke-width="1.7" />
+                  </svg>
+                  <div>
+                    <p
+                      class="text-sm font-semibold text-indigo-900 dark:text-indigo-200"
+                    >
+                      Need help?
+                    </p>
+                    <p
+                      class="mt-1 text-xs leading-5 text-indigo-800/80 dark:text-indigo-300/80"
+                    >
+                      Having trouble managing your tasks? Visit your dashboard
+                      to review your tasks, track progress, and stay organized.
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Footer -->
+          <footer
+            class="mt-8 border-t border-slate-200 pt-5 dark:border-slate-800"
+          >
+            <p class="text-center text-xs text-slate-400 dark:text-slate-500">
+              TaskFlow · Workspace settings
+            </p>
+          </footer>
+        </div>
+      </main>
+    </div>
+  </body>
+</html>

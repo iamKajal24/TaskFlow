@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+  <body>
+    <!-- Reusable Delete Confirmation Modal -->
+    <div
+      th:fragment="deleteModal"
+      id="deleteTaskModal"
+      class="fixed inset-0 z-[200] hidden items-center justify-center bg-slate-950/60 p-4 backdrop-blur-sm"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="deleteModalTitle"
+      aria-describedby="deleteModalDescription"
+    >
+      <div
+        id="deleteModalPanel"
+        class="w-full max-w-md scale-95 rounded-2xl border border-slate-200 bg-white p-6 opacity-0 shadow-2xl transition-all duration-200 sm:p-7 dark:border-slate-700 dark:bg-slate-900"
+      >
+        <!-- Warning Icon -->
+        <div
+          class="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-rose-50 text-rose-600 dark:bg-rose-500/10 dark:text-rose-400"
+        >
+          <svg
+            class="h-7 w-7"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+            stroke-width="1.8"
+            aria-hidden="true"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              d="M12 9v4m0 4h.01M10.3 3.9 2.9 17a2 2 0 0 0 1.75 3h14.7a2 2 0 0 0 1.75-3l-7.35-13.1a2 2 0 0 0-3.45 0Z"
+            />
+          </svg>
+        </div>
+
+        <!-- Modal Content -->
+        <div class="mt-5 text-center">
+          <h2
+            id="deleteModalTitle"
+            class="text-xl font-bold tracking-tight text-slate-900 dark:text-white"
+          >
+            Delete this task?
+          </h2>
+
+          <p
+            id="deleteModalDescription"
+            class="mt-3 text-sm leading-6 text-slate-500 dark:text-slate-400"
+          >
+            Are you sure you want to delete this task? This action cannot be
+            undone.
+          </p>
+
+          <p
+            id="deleteTaskName"
+            class="mt-3 hidden break-words rounded-xl bg-slate-50 px-3 py-2 text-sm font-semibold text-slate-700 dark:bg-slate-800 dark:text-slate-200"
+          ></p>
+        </div>
+
+        <!-- Modal Actions -->
+        <div
+          class="mt-7 flex flex-col-reverse gap-3 sm:flex-row sm:justify-center"
+        >
+          <button
+            type="button"
+            id="cancelDeleteButton"
+            class="inline-flex min-h-11 flex-1 items-center justify-center rounded-xl border border-slate-200 bg-white px-5 py-3 text-sm font-semibold text-slate-700 transition hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-slate-300 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+          >
+            Cancel
+          </button>
+
+          <button
+            type="button"
+            id="confirmDeleteButton"
+            class="inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-xl bg-rose-600 px-5 py-3 text-sm font-semibold text-white shadow-lg shadow-rose-600/20 transition hover:bg-rose-700 focus:outline-none focus:ring-2 focus:ring-rose-500 focus:ring-offset-2 dark:focus:ring-offset-slate-900"
+          >
+            <svg
+              class="h-4 w-4"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+              stroke-width="2"
+              aria-hidden="true"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                d="M3 6h18M9 6V4h6v2m-9 0 1 14h10l1-14M10 11v5m4-5v5"
+              />
+            </svg>
+            Delete Task
+          </button>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>

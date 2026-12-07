@@ -1,0 +1,8 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@source "../../templates/**/*.html";
+@source "../js/**/*.js";
+
+@source inline("md:hidden");

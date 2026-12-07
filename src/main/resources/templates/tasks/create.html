@@ -1,0 +1,313 @@
+<!doctype html>
+<html
+  lang="en"
+  xmlns:th="http://www.thymeleaf.org"
+  th:replace="~{base :: layout(~{::title}, ~{::pageContent})}"
+>
+  <head>
+    <title>TaskFlow | Create Task</title>
+  </head>
+  <body>
+    <div
+      th:fragment="pageContent"
+      class="relative isolate flex min-h-[calc(100dvh-4rem)] items-center justify-center overflow-hidden bg-slate-50 px-4 py-5 sm:px-6 lg:px-8 dark:bg-slate-950"
+    >
+      <!-- Subtle background decoration -->
+      <div
+        class="pointer-events-none absolute inset-x-0 top-0 -z-10 h-72 bg-gradient-to-b from-indigo-100/70 via-violet-50/30 to-transparent dark:from-indigo-950/35 dark:via-violet-950/10 dark:to-transparent"
+      ></div>
+
+      <div
+        class="pointer-events-none absolute -right-24 top-28 -z-10 h-64 w-64 rounded-full bg-violet-300/10 blur-3xl"
+      ></div>
+
+      <div
+        class="pointer-events-none absolute -left-24 top-64 -z-10 h-64 w-64 rounded-full bg-indigo-300/10 blur-3xl"
+      ></div>
+
+      <main class="mx-auto w-full max-w-3xl">
+        <!-- Form card -->
+        <section
+          class="overflow-hidden rounded-3xl border border-white bg-white shadow-[0_20px_70px_-25px_rgba(79,70,229,0.20)] ring-1 ring-slate-200/80 dark:border-slate-800 dark:bg-slate-900 dark:shadow-black/20 dark:ring-slate-800"
+        >
+          <!-- Gradient accent -->
+          <div
+            class="h-1.5 bg-gradient-to-r from-indigo-500 via-violet-500 to-fuchsia-500"
+          ></div>
+
+          <form
+            th:action="@{/tasks}"
+            th:object="${taskRequest}"
+            method="post"
+            class="p-5 sm:p-7 lg:p-8"
+            novalidate
+          >
+            <!-- Form heading -->
+            <div
+              class="mb-6 flex items-center gap-3 border-b border-slate-100 pb-5 dark:border-slate-800"
+            >
+              <div
+                class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-500 to-violet-600 text-white shadow-lg shadow-indigo-600/20"
+              >
+                <svg
+                  class="h-5 w-5"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                  stroke-linecap="round"
+                >
+                  <path d="M12 5v14M5 12h14" />
+                </svg>
+              </div>
+
+              <div class="min-w-0">
+                <h1
+                  class="text-xl font-bold tracking-tight text-slate-900 dark:text-white"
+                >
+                  Create a new task
+                </h1>
+                <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">
+                  Define your next task and keep moving forward.
+                </p>
+              </div>
+
+              <span
+                class="ml-auto shrink-0 rounded-full border border-indigo-100 bg-indigo-50 px-2.5 py-1 text-[11px] font-bold text-indigo-700 dark:border-indigo-900 dark:bg-indigo-950/60 dark:text-indigo-300"
+              >
+                NEW
+              </span>
+            </div>
+
+            <!-- Task title -->
+            <div class="mb-5">
+              <label
+                for="title"
+                class="mb-2 block text-sm font-semibold text-slate-800 dark:text-slate-100"
+              >
+                Task title <span class="text-rose-500">*</span>
+              </label>
+
+              <input
+                id="title"
+                type="text"
+                th:field="*{title}"
+                maxlength="150"
+                placeholder="e.g. Build the user dashboard"
+                required
+                class="w-full rounded-xl border border-slate-200 bg-slate-50/70 px-4 py-3 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 hover:border-slate-300 focus:border-indigo-500 focus:bg-white focus:ring-4 focus:ring-indigo-500/10 dark:border-slate-700 dark:bg-slate-950 dark:text-white dark:placeholder:text-slate-500 dark:focus:bg-slate-950"
+              />
+
+              <p
+                th:if="${#fields.hasErrors('title')}"
+                th:errors="*{title}"
+                class="mt-1.5 text-xs text-rose-600"
+              ></p>
+            </div>
+
+            <!-- Description -->
+            <div class="mb-6">
+              <div class="mb-2 flex items-center justify-between gap-3">
+                <label
+                  for="description"
+                  class="text-sm font-semibold text-slate-800 dark:text-slate-100"
+                >
+                  Description
+                </label>
+                <span class="text-xs text-slate-400">Optional</span>
+              </div>
+
+              <textarea
+                id="description"
+                th:field="*{description}"
+                rows="2"
+                maxlength="2000"
+                placeholder="What does success look like for this task?"
+                class="w-full resize-y rounded-xl border border-slate-200 bg-slate-50/70 px-4 py-3 text-sm leading-5 text-slate-900 outline-none transition placeholder:text-slate-400 hover:border-slate-300 focus:border-indigo-500 focus:bg-white focus:ring-4 focus:ring-indigo-500/10 dark:border-slate-700 dark:bg-slate-950 dark:text-white dark:placeholder:text-slate-500 dark:focus:bg-slate-950"
+              ></textarea>
+
+              <p
+                th:if="${#fields.hasErrors('description')}"
+                th:errors="*{description}"
+                class="mt-1.5 text-xs text-rose-600"
+              ></p>
+            </div>
+
+            <!-- Priority -->
+            <div class="mb-6">
+              <label
+                class="mb-3 block text-sm font-semibold text-slate-800 dark:text-slate-100"
+              >
+                Set priority
+              </label>
+
+              <div class="grid grid-cols-3 gap-2 sm:gap-3">
+                <!-- Low -->
+                <label class="cursor-pointer">
+                  <input
+                    type="radio"
+                    name="priority-choice"
+                    value="LOW"
+                    class="peer sr-only"
+                    th:checked="${taskRequest.priority == null or taskRequest.priority.name() == 'LOW'}"
+                    onchange="
+                      document.getElementById('priority').value = this.value
+                    "
+                  />
+
+                  <span
+                    class="flex min-h-[68px] flex-col items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-2 py-3 text-center transition hover:border-emerald-300 hover:bg-emerald-50/50 peer-checked:border-emerald-500 peer-checked:bg-emerald-50 peer-checked:ring-2 peer-checked:ring-emerald-500/15 dark:border-slate-700 dark:bg-slate-950 dark:hover:bg-emerald-950/20 dark:peer-checked:border-emerald-500 dark:peer-checked:bg-emerald-950/40"
+                  >
+                    <span
+                      class="h-2.5 w-2.5 rounded-full bg-emerald-500"
+                    ></span>
+                    <span
+                      class="text-xs font-semibold text-slate-700 dark:text-slate-200"
+                      >Low</span
+                    >
+                  </span>
+                </label>
+
+                <!-- Medium -->
+                <label class="cursor-pointer">
+                  <input
+                    type="radio"
+                    name="priority-choice"
+                    value="MEDIUM"
+                    class="peer sr-only"
+                    th:checked="${taskRequest.priority != null and taskRequest.priority.name() == 'MEDIUM'}"
+                    onchange="
+                      document.getElementById('priority').value = this.value
+                    "
+                  />
+
+                  <span
+                    class="flex min-h-[68px] flex-col items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-2 py-3 text-center transition hover:border-amber-300 hover:bg-amber-50/50 peer-checked:border-amber-500 peer-checked:bg-amber-50 peer-checked:ring-2 peer-checked:ring-amber-500/15 dark:border-slate-700 dark:bg-slate-950 dark:hover:bg-amber-950/20 dark:peer-checked:border-amber-500 dark:peer-checked:bg-amber-950/40"
+                  >
+                    <span class="h-2.5 w-2.5 rounded-full bg-amber-500"></span>
+                    <span
+                      class="text-xs font-semibold text-slate-700 dark:text-slate-200"
+                      >Medium</span
+                    >
+                  </span>
+                </label>
+
+                <!-- High -->
+                <label class="cursor-pointer">
+                  <input
+                    type="radio"
+                    name="priority-choice"
+                    value="HIGH"
+                    class="peer sr-only"
+                    th:checked="${taskRequest.priority != null and taskRequest.priority.name() == 'HIGH'}"
+                    onchange="
+                      document.getElementById('priority').value = this.value
+                    "
+                  />
+
+                  <span
+                    class="flex min-h-[68px] flex-col items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-2 py-3 text-center transition hover:border-rose-300 hover:bg-rose-50/50 peer-checked:border-rose-500 peer-checked:bg-rose-50 peer-checked:ring-2 peer-checked:ring-rose-500/15 dark:border-slate-700 dark:bg-slate-950 dark:hover:bg-rose-950/20 dark:peer-checked:border-rose-500 dark:peer-checked:bg-rose-950/40"
+                  >
+                    <span class="h-2.5 w-2.5 rounded-full bg-rose-500"></span>
+                    <span
+                      class="text-xs font-semibold text-slate-700 dark:text-slate-200"
+                      >High</span
+                    >
+                  </span>
+                </label>
+              </div>
+
+              <!-- Actual model-bound priority field -->
+              <select
+                id="priority"
+                th:field="*{priority}"
+                aria-label="Task priority"
+                class="sr-only"
+              >
+                <option value="LOW">Low</option>
+                <option value="MEDIUM">Medium</option>
+                <option value="HIGH">High</option>
+              </select>
+            </div>
+
+            <!-- Status and due date -->
+            <div class="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <div>
+                <label
+                  for="status"
+                  class="mb-2 block text-sm font-semibold text-slate-800 dark:text-slate-100"
+                >
+                  Initial status
+                </label>
+
+                <select
+                  id="status"
+                  th:field="*{status}"
+                  class="w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 py-3 text-sm text-slate-800 outline-none transition focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 dark:border-slate-700 dark:bg-slate-950 dark:text-white"
+                >
+                  <option value="TODO">To do</option>
+                  <option value="IN_PROGRESS">In progress</option>
+                  <option value="COMPLETED">Completed</option>
+                </select>
+              </div>
+
+              <div>
+                <label
+                  for="dueDate"
+                  class="mb-2 block text-sm font-semibold text-slate-800 dark:text-slate-100"
+                >
+                  Due date
+                  <span class="font-normal text-slate-400">· Optional</span>
+                </label>
+
+                <input
+                  id="dueDate"
+                  type="date"
+                  th:field="*{dueDate}"
+                  class="w-full min-w-0 rounded-xl border border-slate-200 bg-slate-50/70 px-3 py-3 text-sm text-slate-800 outline-none transition focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 dark:border-slate-700 dark:bg-slate-950 dark:text-white"
+                />
+              </div>
+            </div>
+
+            <!-- Only two actions inside the form -->
+            <div
+              class="flex flex-col-reverse gap-3 border-t border-slate-100 pt-5 sm:flex-row sm:items-center sm:justify-between dark:border-slate-800"
+            >
+              <a
+                th:href="@{/dashboard}"
+                class="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold text-slate-600 transition hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800"
+              >
+                <svg
+                  class="h-4 w-4"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                >
+                  <path d="m15 18-6-6 6-6" />
+                </svg>
+                Back to Dashboard
+              </a>
+
+              <button
+                type="submit"
+                class="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 px-6 py-3 text-sm font-bold text-white shadow-lg shadow-indigo-600/20 transition hover:-translate-y-0.5 hover:shadow-xl hover:shadow-indigo-600/25 focus:outline-none focus:ring-4 focus:ring-indigo-500/25 active:translate-y-0"
+              >
+                Create Task
+                <svg
+                  class="h-4 w-4"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                >
+                  <path d="M5 12h14m-7-7 7 7-7 7" />
+                </svg>
+              </button>
+            </div>
+          </form>
+        </section>
+      </main>
+    </div>
+  </body>
+</html>

@@ -1,0 +1,209 @@
+<aside
+  th:fragment="sidebar"
+  id="appSidebar"
+  class="flex min-h-full w-64 shrink-0 flex-col border-r border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-950"
+>
+  <!-- Workspace -->
+  <div class="border-b border-slate-200 p-5 dark:border-slate-800">
+    <div
+      class="flex items-center gap-3 rounded-xl bg-indigo-50 p-3 dark:bg-indigo-500/10"
+    >
+      <div
+        class="flex h-10 w-10 items-center justify-center rounded-lg bg-indigo-600 text-white"
+      >
+        <svg
+          class="h-5 w-5"
+          fill="none"
+          stroke="currentColor"
+          viewBox="0 0 24 24"
+        >
+          <rect x="4" y="4" width="16" height="16" rx="4" stroke-width="1.8" />
+          <path
+            d="m8 12 2.5 2.5L16 9"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+        </svg>
+      </div>
+      <div class="min-w-0">
+        <p
+          class="truncate text-sm font-semibold text-slate-900 dark:text-white"
+        >
+          My Workspace
+        </p>
+        <p class="text-xs text-slate-500 dark:text-slate-400">Personal space</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main navigation -->
+  <div class="flex-1 space-y-7 overflow-y-auto p-4">
+    <div>
+      <p
+        class="mb-3 px-3 text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-400"
+      >
+        Workspace
+      </p>
+
+      <nav class="space-y-1">
+        <a
+          th:href="@{/}"
+          class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition"
+          th:classappend="${activePage == 'dashboard' ? ' bg-indigo-50 text-indigo-700 dark:bg-indigo-500/15 dark:text-indigo-300' : ' text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white'}"
+        >
+          <svg
+            class="h-5 w-5"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+          >
+            <rect
+              x="3"
+              y="3"
+              width="7"
+              height="7"
+              rx="1.5"
+              stroke-width="1.8"
+            />
+            <rect
+              x="14"
+              y="3"
+              width="7"
+              height="7"
+              rx="1.5"
+              stroke-width="1.8"
+            />
+            <rect
+              x="3"
+              y="14"
+              width="7"
+              height="7"
+              rx="1.5"
+              stroke-width="1.8"
+            />
+            <rect
+              x="14"
+              y="14"
+              width="7"
+              height="7"
+              rx="1.5"
+              stroke-width="1.8"
+            />
+          </svg>
+          Dashboard
+        </a>
+
+        <a
+          th:href="@{/tasks}"
+          class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition"
+          th:classappend="${activePage == 'tasks' ? ' bg-indigo-50 text-indigo-700 dark:bg-indigo-500/15 dark:text-indigo-300' : ' text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white'}"
+        >
+          <svg
+            class="h-5 w-5"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+          >
+            <path
+              d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"
+              stroke-width="2"
+              stroke-linecap="round"
+            />
+          </svg>
+          My Tasks
+        </a>
+
+        <a
+          th:href="@{/tasks?filter=upcoming}"
+          class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition"
+          th:classappend="${activePage == 'upcoming' ? ' bg-indigo-50 text-indigo-700 dark:bg-indigo-500/15 dark:text-indigo-300' : ' text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white'}"
+        >
+          <svg
+            class="h-5 w-5"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+          >
+            <circle cx="12" cy="12" r="9" stroke-width="1.8" />
+            <path d="M12 7v5l3 2" stroke-width="1.8" stroke-linecap="round" />
+          </svg>
+          Upcoming
+        </a>
+      </nav>
+    </div>
+
+    <div>
+      <p
+        class="mb-3 px-3 text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-400"
+      >
+        Manage
+      </p>
+
+      <nav class="space-y-1">
+        <a
+          th:href="@{/tasks?filter=completed}"
+          class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition"
+          th:classappend="${activePage == 'completed' ? ' bg-indigo-50 text-indigo-700 dark:bg-indigo-500/15 dark:text-indigo-300' : ' text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white'}"
+        >
+          <svg
+            class="h-5 w-5"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+          >
+            <circle cx="12" cy="12" r="9" stroke-width="1.8" />
+            <path
+              d="m8 12 2.5 2.5L16 9"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+          Completed
+        </a>
+
+        <a
+          th:href="@{/settings}"
+          class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition"
+          th:classappend="${activePage == 'settings' ? ' bg-indigo-50 text-indigo-700 dark:bg-indigo-500/15 dark:text-indigo-300' : ' text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white'}"
+        >
+          <svg
+            class="h-5 w-5"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+          >
+            <circle cx="12" cy="12" r="3" stroke-width="1.8" />
+            <path
+              d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1-1.8 3.1-.2-.1a1.7 1.7 0 0 0-1.8.3l-.2.1h-3.6l-.1-.2a1.7 1.7 0 0 0-1.5-1.1 1.7 1.7 0 0 0-1.6.8l-.1.2-3.1-1.8.1-.2a1.7 1.7 0 0 0-.3-1.8l-.1-.2v-3.6l.2-.1a1.7 1.7 0 0 0 1.1-1.5 1.7 1.7 0 0 0-.8-1.6l-.2-.1 1.8-3.1.2.1a1.7 1.7 0 0 0 1.8-.3l.2-.1h3.6l.1.2a1.7 1.7 0 0 0 1.5 1.1 1.7 1.7 0 0 0 1.6-.8l.1-.2 3.1 1.8-.1.2a1.7 1.7 0 0 0 .3 1.8l.1.2v3.6z"
+              stroke-width="1.2"
+              stroke-linejoin="round"
+            />
+          </svg>
+          Settings
+        </a>
+      </nav>
+    </div>
+  </div>
+
+  <!-- Bottom info -->
+  <div class="border-t border-slate-200 p-4 dark:border-slate-800">
+    <div class="rounded-xl bg-slate-50 p-4 dark:bg-slate-900">
+      <p class="text-sm font-semibold text-slate-800 dark:text-white">
+        Stay on track
+      </p>
+      <p class="mt-1 text-xs leading-5 text-slate-500 dark:text-slate-400">
+        Organize your work and make every day count.
+      </p>
+      <div
+        class="mt-3 h-1.5 overflow-hidden rounded-full bg-slate-200 dark:bg-slate-700"
+      >
+        <div class="h-full w-1/3 rounded-full bg-indigo-600"></div>
+      </div>
+      <p class="mt-2 text-[11px] text-slate-500 dark:text-slate-400">
+        Your productivity journey
+      </p>
+    </div>
+  </div>
+</aside>

@@ -1,0 +1,56 @@
+<!doctype html>
+<html
+  lang="en"
+  xmlns:th="http://www.thymeleaf.org"
+  th:fragment="layout(title, content)"
+>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title th:replace="${title}">TaskFlow</title>
+
+    <!-- Apply saved theme before the page renders -->
+    <script>
+      (function () {
+        try {
+          const savedTheme = localStorage.getItem("taskflow-theme");
+          const prefersDark = window.matchMedia(
+            "(prefers-color-scheme: dark)",
+          ).matches;
+
+          const theme = savedTheme || "system";
+
+          const isDark =
+            theme === "dark" || (theme === "system" && prefersDark);
+
+          document.documentElement.classList.toggle("dark", isDark);
+        } catch (error) {
+          console.warn("Unable to restore theme preference.");
+        }
+      })();
+    </script>
+
+    <!-- Tailwind CSS -->
+    <link rel="stylesheet" th:href="@{/css/output.css}" />
+  </head>
+
+  <body
+    class="min-h-screen bg-slate-50 text-slate-900 antialiased transition-colors duration-200 dark:bg-slate-950 dark:text-slate-100"
+  >
+    <!-- Common Navbar -->
+    <div th:replace="~{fragments/navbar :: navbar}"></div>
+
+    <!-- Page-specific content -->
+
+    <!-- Page-specific content -->
+    <th:block th:replace="${content}"></th:block>
+
+    <!-- Theme functionality -->
+    <script th:src="@{/js/theme.js}"></script>
+    <script th:src="@{/js/sidebar.js}"></script>
+
+    <!-- FRONTEND: Mobile search open/close functionality -->
+    <script th:src="@{/js/mobile-search.js}"></script>
+  </body>
+</html>

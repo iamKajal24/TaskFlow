@@ -1,0 +1,636 @@
+<!doctype html>
+<html
+  lang="en"
+  xmlns:th="http://www.thymeleaf.org"
+  th:replace="~{base :: layout(~{::title}, ~{::pageContent})}"
+>
+  <head>
+    <title>TaskFlow | My Tasks</title>
+  </head>
+
+  <body>
+    <div
+      th:fragment="pageContent"
+      class="min-h-[calc(100dvh-4rem)] bg-slate-50 px-3 py-5 text-slate-800 sm:px-5 sm:py-7 lg:px-8 dark:bg-slate-950 dark:text-slate-100"
+    >
+      <main class="mx-auto w-full max-w-7xl">
+        <!-- Page Header -->
+        <header
+          class="mb-6 flex flex-col gap-4 sm:mb-8 sm:flex-row sm:items-center sm:justify-between"
+        >
+          <div>
+            <p
+              class="mb-2 text-xs font-bold uppercase tracking-[0.18em] text-indigo-600 dark:text-indigo-400"
+            >
+              Your workspace
+            </p>
+
+            <h1
+              class="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl dark:text-white"
+              th:text="${activeFilter =='upcoming' ? 'Upcoming Tasks' : (activeFilter == 'completed' ? 'Completed Tasks' : 'My Tasks')}"
+            >
+              My Tasks
+            </h1>
+
+            <p
+              class="mt-2 text-sm text-slate-500 dark:text-slate-400"
+              th:text="${activeFilter == 'upcoming' ? 'Stay ahead of your deadlines and keep track of what is coming next.' :
+              (activeFilter == 'completed' ? 'Review all the tasks you have successfully completed.' :
+              'Manage, organize, and track all your tasks in one place.')}"
+            >
+              Manage, organize, and track all your tasks in one place.
+            </p>
+          </div>
+
+          <!-- Header Actions -->
+          <div
+            class="flex w-full flex-col gap-3 sm:w-auto sm:flex-row sm:items-center"
+          >
+            <a
+              th:href="@{/dashboard}"
+              class="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-5 py-3 text-sm font-semibold text-slate-700 shadow-sm transition hover:border-indigo-300 hover:bg-indigo-50 hover:text-indigo-700 sm:w-auto dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+            >
+              <svg
+                class="h-5 w-5 shrink-0"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+                stroke-width="1.8"
+                aria-hidden="true"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  d="M3 10.5 12 3l9 7.5M5.5 9v11h13V9M9 20v-6h6v6"
+                />
+              </svg>
+              Dashboard
+            </a>
+
+            <a
+              th:href="@{/tasks/new}"
+              class="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 px-5 py-3 text-sm font-semibold text-white shadow-lg shadow-indigo-500/20 transition hover:-translate-y-0.5 hover:shadow-indigo-500/30 sm:w-auto"
+            >
+              <svg
+                class="h-5 w-5 shrink-0"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+                stroke-width="2"
+                aria-hidden="true"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  d="M12 4v16m8-8H4"
+                />
+              </svg>
+              Create Task
+            </a>
+          </div>
+        </header>
+
+        <!-- Tasks Card -->
+        <section
+          class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900"
+        >
+          <!-- Card Header -->
+          <div
+            class="flex flex-col gap-3 border-b border-slate-200 px-4 py-5 sm:flex-row sm:items-center sm:justify-between sm:px-6 dark:border-slate-800"
+          >
+            <div
+              class="flex min-w-0 flex-1 flex-col gap-3 sm:flex-row sm:items-center"
+            >
+              <!-- Title and Description -->
+              <div>
+                <h2 class="font-semibold text-slate-900 dark:text-white">
+                  All Tasks
+                </h2>
+
+                <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">
+                  Your saved tasks from the database
+                </p>
+              </div>
+
+              <!-- Sorting Dropdown -->
+              <form
+                method="get"
+                th:action="${activeFilter == 'search' ? '/tasks/search' : '/tasks'}"
+                class="sm:ml-auto"
+              >
+                <input
+                  th:if="${activeFilter == 'search'}"
+                  type="hidden"
+                  name="keyword"
+                  th:value="${searchKeyword}"
+                />
+
+                <input
+                  th:unless="${activeFilter == 'search'}"
+                  type="hidden"
+                  name="filter"
+                  th:value="${activeFilter}"
+                />
+
+                <select
+                  name="sort"
+                  onchange="this.form.submit()"
+                  class="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700 outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 sm:w-48 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
+                >
+                  <option value="newest" th:selected="${sort == 'newest'}">
+                    Newest First
+                  </option>
+
+                  <option value="oldest" th:selected="${sort == 'oldest'}">
+                    Oldest First
+                  </option>
+
+                  <option
+                    value="due-earliest"
+                    th:selected="${sort == 'due-earliest'}"
+                  >
+                    Due Date: Earliest
+                  </option>
+
+                  <option
+                    value="due-latest"
+                    th:selected="${sort == 'due-latest'}"
+                  >
+                    Due Date: Latest
+                  </option>
+
+                  <option value="priority" th:selected="${sort == 'priority'}">
+                    Priority: High to Low
+                  </option>
+                </select>
+              </form>
+            </div>
+
+            <span
+              class="inline-flex w-fit items-center gap-2 rounded-full bg-indigo-50 px-3 py-1.5 text-xs font-semibold text-indigo-700 dark:bg-indigo-500/10 dark:text-indigo-300"
+            >
+              <span class="h-2 w-2 rounded-full bg-indigo-500"></span>
+
+              <!-- Total tasks count -->
+              <span
+                th:text="${totalItems != null ? totalItems + (totalItems == 1 ? ' task' : ' tasks') : '0 tasks'}"
+              >
+                0 tasks
+              </span>
+            </span>
+          </div>
+
+          <!-- Empty State -->
+          <div
+            th:if="${#lists.isEmpty(tasks)}"
+            class="px-4 py-14 text-center sm:px-6 sm:py-20"
+          >
+            <div
+              class="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-2xl bg-indigo-50 text-indigo-600 dark:bg-indigo-500/10 dark:text-indigo-400"
+            >
+              <svg
+                class="h-8 w-8"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+                stroke-width="1.6"
+                aria-hidden="true"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"
+                />
+              </svg>
+            </div>
+
+            <h3 class="text-lg font-semibold text-slate-900 dark:text-white">
+              No tasks yet
+            </h3>
+
+            <p
+              class="mx-auto mt-2 max-w-sm text-sm leading-6 text-slate-500 dark:text-slate-400"
+            >
+              Your workspace is ready. Create your first task to start
+              organizing your work.
+            </p>
+
+            <a
+              th:href="@{/tasks/new}"
+              class="mt-6 inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-indigo-600 px-5 py-3 text-sm font-semibold text-white text-white transition hover:bg-indigo-700"
+            >
+              <svg
+                class="h-4 w-4"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+                stroke-width="2"
+                aria-hidden="true"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  d="M12 4v16m8-8H4"
+                />
+              </svg>
+              Create your first task
+            </a>
+          </div>
+
+          <!-- Desktop and Tablet Table -->
+          <div
+            th:unless="${#lists.isEmpty(tasks)}"
+            class="hidden overflow-x-auto md:block"
+          >
+            <table class="w-full min-w-[760px] text-left text-sm">
+              <thead
+                class="bg-slate-50 text-xs uppercase tracking-wider text-slate-500 dark:bg-slate-950 dark:text-slate-400"
+              >
+                <tr>
+                  <th scope="col" class="px-5 py-4 font-semibold lg:px-6">
+                    Task
+                  </th>
+                  <th scope="col" class="px-4 py-4 font-semibold">Priority</th>
+                  <th scope="col" class="px-4 py-4 font-semibold">Due Date</th>
+                  <th scope="col" class="px-4 py-4 font-semibold">Status</th>
+                  <th scope="col" class="px-5 py-4 font-semibold lg:px-6">
+                    Actions
+                  </th>
+                </tr>
+              </thead>
+
+              <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
+                <tr
+                  th:each="task : ${tasks}"
+                  class="transition hover:bg-indigo-50/50 dark:hover:bg-slate-800/50"
+                >
+                  <!-- Task -->
+                  <td class="max-w-xs px-5 py-5 lg:px-6">
+                    <a
+                      th:href="@{/tasks/{id}(id=${task.id})}"
+                      th:text="${task.title}"
+                      class="block truncate font-semibold text-slate-900 transition hover:text-indigo-600 dark:text-white dark:hover:text-indigo-400"
+                    >
+                      Task title
+                    </a>
+
+                    <p
+                      th:text="${task.description != null and !task.description.isEmpty() ? task.description : 'No description provided'}"
+                      th:title="${task.description}"
+                      class="mt-1 max-w-xs truncate text-xs text-slate-500 dark:text-slate-400"
+                    >
+                      Task description
+                    </p>
+                  </td>
+
+                  <!-- Priority -->
+                  <td class="whitespace-nowrap px-4 py-5">
+                    <span
+                      th:if="${task.priority != null and task.priority.name() == 'HIGH'}"
+                      th:text="${task.priority}"
+                      class="inline-flex rounded-lg bg-rose-50 px-2.5 py-1 text-xs font-semibold text-rose-700 dark:bg-rose-500/10 dark:text-rose-400"
+                      >HIGH</span
+                    >
+
+                    <span
+                      th:if="${task.priority != null and task.priority.name() == 'MEDIUM'}"
+                      th:text="${task.priority}"
+                      class="inline-flex rounded-lg bg-amber-50 px-2.5 py-1 text-xs font-semibold text-amber-700 dark:bg-amber-500/10 dark:text-amber-400"
+                      >MEDIUM</span
+                    >
+
+                    <span
+                      th:if="${task.priority != null and task.priority.name() == 'LOW'}"
+                      th:text="${task.priority}"
+                      class="inline-flex rounded-lg bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-400"
+                      >LOW</span
+                    >
+
+                    <span
+                      th:if="${task.priority == null}"
+                      class="text-xs text-slate-400"
+                      >Not set</span
+                    >
+                  </td>
+
+                  <!-- Due Date -->
+                  <td
+                    class="whitespace-nowrap px-4 py-5 text-slate-600 dark:text-slate-300"
+                  >
+                    <span
+                      th:if="${task.dueDate != null}"
+                      th:text="${#temporals.format(task.dueDate, 'MMM dd, yyyy')}"
+                      >Oct 25, 2026</span
+                    >
+
+                    <span
+                      th:if="${task.dueDate == null}"
+                      class="text-slate-400 dark:text-slate-500"
+                      >No due date</span
+                    >
+                  </td>
+
+                  <!-- Status -->
+                  <td class="whitespace-nowrap px-4 py-5">
+                    <span
+                      th:if="${task.status != null and task.status.name() == 'TODO'}"
+                      th:text="${task.status}"
+                      class="inline-flex rounded-full bg-slate-100 px-3 py-1.5 text-xs font-semibold text-slate-700 dark:bg-slate-800 dark:text-slate-300"
+                      >TODO</span
+                    >
+
+                    <span
+                      th:if="${task.status != null and task.status.name() == 'IN_PROGRESS'}"
+                      th:text="${task.status}"
+                      class="inline-flex rounded-full bg-indigo-50 px-3 py-1.5 text-xs font-semibold text-indigo-700 dark:bg-indigo-500/10 dark:text-indigo-400"
+                      >IN_PROGRESS</span
+                    >
+
+                    <span
+                      th:if="${task.status != null and task.status.name() == 'COMPLETED'}"
+                      th:text="${task.status}"
+                      class="inline-flex rounded-full bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-400"
+                      >COMPLETED</span
+                    >
+
+                    <span
+                      th:if="${task.status == null}"
+                      class="text-xs text-slate-400"
+                      >Not set</span
+                    >
+                  </td>
+
+                  <!-- Desktop Actions -->
+                  <td class="whitespace-nowrap px-5 py-5 lg:px-6">
+                    <div class="flex items-center gap-4">
+                      <a
+                        th:href="@{/tasks/{id}(id=${task.id})}"
+                        class="font-semibold text-slate-600 transition hover:text-slate-900 dark:text-slate-300 dark:hover:text-white"
+                        >View</a
+                      >
+
+                      <a
+                        th:href="@{/tasks/{id}/edit(id=${task.id})}"
+                        class="font-semibold text-indigo-600 transition hover:text-indigo-800 dark:text-indigo-400 dark:hover:text-indigo-300"
+                        >Edit</a
+                      >
+
+                      <!-- Delete Form: Desktop -->
+                      <form
+                        th:action="@{/tasks/{id}/delete(id=${task.id})}"
+                        method="post"
+                        class="delete-task-form"
+                        th:attr="data-task-title=${task.title}"
+                      >
+                        <button
+                          type="submit"
+                          class="font-semibold text-rose-600 transition hover:text-rose-800 dark:text-rose-400 dark:hover:text-rose-300"
+                        >
+                          Delete
+                        </button>
+                      </form>
+                    </div>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Mobile Task Cards -->
+          <div
+            th:unless="${#lists.isEmpty(tasks)}"
+            class="divide-y divide-slate-100 md:hidden dark:divide-slate-800"
+          >
+            <article
+              th:each="task : ${tasks}"
+              class="p-4 transition hover:bg-slate-50 sm:p-5 dark:hover:bg-slate-800/40"
+            >
+              <!-- Title and Description -->
+              <div class="flex min-w-0 items-start justify-between gap-3">
+                <div class="min-w-0 flex-1">
+                  <a
+                    th:href="@{/tasks/{id}(id=${task.id})}"
+                    th:text="${task.title}"
+                    class="block break-words font-semibold text-slate-900 hover:text-indigo-600 dark:text-white dark:hover:text-indigo-400"
+                    >Task title</a
+                  >
+
+                  <p
+                    th:text="${task.description != null and !task.description.isEmpty() ? task.description : 'No description provided'}"
+                    class="mt-1 line-clamp-2 break-words text-xs leading-5 text-slate-500 dark:text-slate-400"
+                  >
+                    Task description
+                  </p>
+                </div>
+
+                <span
+                  th:text="${'#' + task.id}"
+                  class="shrink-0 rounded-md bg-slate-100 px-2 py-1 text-xs font-medium text-slate-500 dark:bg-slate-800 dark:text-slate-400"
+                  >#1</span
+                >
+              </div>
+
+              <!-- Priority and Status -->
+              <div class="mt-4 flex flex-wrap items-center gap-2">
+                <span
+                  th:if="${task.priority != null and task.priority.name() == 'HIGH'}"
+                  th:text="${task.priority}"
+                  class="rounded-lg bg-rose-50 px-2.5 py-1 text-xs font-semibold text-rose-700 dark:bg-rose-500/10 dark:text-rose-400"
+                  >HIGH</span
+                >
+
+                <span
+                  th:if="${task.priority != null and task.priority.name() == 'MEDIUM'}"
+                  th:text="${task.priority}"
+                  class="rounded-lg bg-amber-50 px-2.5 py-1 text-xs font-semibold text-amber-700 dark:bg-amber-500/10 dark:text-amber-400"
+                  >MEDIUM</span
+                >
+
+                <span
+                  th:if="${task.priority != null and task.priority.name() == 'LOW'}"
+                  th:text="${task.priority}"
+                  class="rounded-lg bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-400"
+                  >LOW</span
+                >
+
+                <span
+                  th:if="${task.status != null and task.status.name() == 'TODO'}"
+                  th:text="${task.status}"
+                  class="rounded-full bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-700 dark:bg-slate-800 dark:text-slate-300"
+                  >TODO</span
+                >
+
+                <span
+                  th:if="${task.status != null and task.status.name() == 'IN_PROGRESS'}"
+                  th:text="${task.status}"
+                  class="rounded-full bg-indigo-50 px-2.5 py-1 text-xs font-semibold text-indigo-700 dark:bg-indigo-500/10 dark:text-indigo-400"
+                  >IN_PROGRESS</span
+                >
+
+                <span
+                  th:if="${task.status != null and task.status.name() == 'COMPLETED'}"
+                  th:text="${task.status}"
+                  class="rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-400"
+                  >COMPLETED</span
+                >
+
+                <span
+                  th:if="${task.priority == null}"
+                  class="rounded-lg bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-500 dark:bg-slate-800 dark:text-slate-400"
+                  >Priority not set</span
+                >
+
+                <span
+                  th:if="${task.status == null}"
+                  class="rounded-lg bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-500 dark:bg-slate-800 dark:text-slate-400"
+                  >Status not set</span
+                >
+              </div>
+
+              <!-- Due Date -->
+              <div
+                class="mt-3 flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400"
+              >
+                <svg
+                  class="h-4 w-4 shrink-0"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                  stroke-width="1.7"
+                  aria-hidden="true"
+                >
+                  <rect x="3" y="5" width="18" height="16" rx="2" />
+                  <path stroke-linecap="round" d="M16 3v4M8 3v4M3 10h18" />
+                </svg>
+
+                <span
+                  th:if="${task.dueDate != null}"
+                  th:text="${'Due ' + #temporals.format(task.dueDate, 'MMM dd, yyyy')}"
+                  >Due Oct 25, 2026</span
+                >
+
+                <span th:if="${task.dueDate == null}">No due date</span>
+              </div>
+
+              <!-- Mobile Actions -->
+              <div
+                class="mt-4 flex flex-wrap items-center gap-x-5 gap-y-3 border-t border-slate-100 pt-3 text-sm dark:border-slate-800"
+              >
+                <a
+                  th:href="@{/tasks/{id}(id=${task.id})}"
+                  class="font-semibold text-slate-600 transition hover:text-slate-900 dark:text-slate-300 dark:hover:text-white"
+                  >View</a
+                >
+
+                <a
+                  th:href="@{/tasks/{id}/edit(id=${task.id})}"
+                  class="font-semibold text-indigo-600 transition hover:text-indigo-800 dark:text-indigo-400 dark:hover:text-indigo-300"
+                  >Edit</a
+                >
+
+                <!-- Delete Form: Mobile -->
+                <form
+                  th:action="@{/tasks/{id}/delete(id=${task.id})}"
+                  method="post"
+                  class="delete-task-form"
+                  th:attr="data-task-title=${task.title}"
+                >
+                  <button
+                    type="submit"
+                    class="font-semibold text-rose-600 transition hover:text-rose-800 dark:text-rose-400 dark:hover:text-rose-300"
+                  >
+                    Delete
+                  </button>
+                </form>
+              </div>
+            </article>
+          </div>
+
+          <!-- Pagination -->
+          <div
+            th:if="${totalPages != null and totalPages > 1}"
+            class="flex flex-col gap-4 border-t border-slate-100 px-4 py-4 sm:flex-row sm:items-center sm:justify-between dark:border-slate-800"
+          >
+            <!-- Showing Records -->
+            <p class="text-xs text-slate-500 dark:text-slate-400">
+              Showing
+              <span
+                class="font-semibold text-slate-700 dark:text-slate-200"
+                th:text="${currentPage * 10 + 1}"
+                >1</span
+              >
+              to
+              <span
+                class="font-semibold text-slate-700 dark:text-slate-200"
+                th:text="${currentPage * 10 + #lists.size(tasks)}"
+                >10</span
+              >
+              of
+              <span
+                class="font-semibold text-slate-700 dark:text-slate-200"
+                th:text="${totalItems}"
+                >25</span
+              >
+              results
+            </p>
+
+            <!-- Pagination Buttons -->
+            <div class="flex flex-wrap items-center justify-center gap-1.5">
+              <!-- Previous -->
+              <a
+                th:if="${hasPrevious}"
+                th:href="${activeFilter == 'search'
+  ? '/tasks/search?keyword=' + searchKeyword + '&sort=' + sort + '&page=' + (currentPage - 1)
+  : '/tasks?filter=' + activeFilter + '&sort=' + sort + '&page=' + (currentPage - 1)}"
+                class="rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-600 transition hover:bg-slate-50 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
+              >
+                Previous
+              </a>
+
+              <!-- Page Numbers -->
+              <th:block
+                th:each="pageNumber : ${#numbers.sequence(0, totalPages - 1)}"
+              >
+                <a
+                  th:href="${activeFilter == 'search'
+  ? '/tasks/search?keyword=' + searchKeyword + '&sort=' + sort + '&page=' + pageNumber
+  : '/tasks?filter=' + activeFilter + '&sort=' + sort + '&page=' + pageNumber}"
+                  th:text="${pageNumber + 1}"
+                  th:classappend="${pageNumber == currentPage
+          ? ' bg-indigo-600 text-white border-indigo-600'
+          : ' border-slate-200 text-slate-600 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800'}"
+                  class="rounded-lg border px-3 py-2 text-xs font-semibold transition"
+                  >1</a
+                >
+              </th:block>
+
+              <!-- Next -->
+              <a
+                th:if="${hasNext}"
+                th:href="${activeFilter == 'search'
+  ? '/tasks/search?keyword=' + searchKeyword + '&sort=' + sort + '&page=' + (currentPage + 1)
+  : '/tasks?filter=' + activeFilter + '&sort=' + sort + '&page=' + (currentPage + 1)}"
+                class="rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-600 transition hover:bg-slate-50 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
+              >
+                Next
+              </a>
+            </div>
+          </div>
+        </section>
+
+        <!-- Footer -->
+        <footer
+          class="py-6 text-center text-xs text-slate-400 dark:text-slate-500"
+        >
+          TaskFlow <span class="mx-1">·</span> Organize work. Achieve more.
+        </footer>
+      </main>
+
+      <!-- Reusable Delete Confirmation Modal -->
+      <div th:replace="~{fragments/delete-modal :: deleteModal}"></div>
+    </div>
+
+    <!-- Delete Modal JavaScript -->
+    <script th:src="@{/js/delete-modal.js}" defer></script>
+  </body>
+</html>
